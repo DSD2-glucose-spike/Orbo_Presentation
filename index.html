@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오르보 최종발표</title>
+<style>html,body{margin:0;height:100%;background:#111;color:#eee;font-family:system-ui,sans-serif}
+#ld{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#bar{width:240px;height:6px;background:#333;border-radius:3px;overflow:hidden}#fill{height:100%;width:0;background:#fff;transition:width .2s}</style>
+</head><body><div id="ld"><div>불러오는 중…</div><div id="bar"><div id="fill"></div></div></div>
+<script>
+(async()=>{
+  const n=12, total=107205195; let got=0;
+  const fill=document.getElementById('fill');
+  const bufs=await Promise.all(Array.from({length:n},async(_,i)=>{
+    const r=await fetch('parts/p'+i+'.bin'); if(!r.ok) throw new Error('p'+i);
+    const rd=r.body.getReader(), cs=[];
+    for(;;){const {done,value}=await rd.read(); if(done)break; cs.push(value); got+=value.length; fill.style.width=(got/total*100)+'%';}
+    return new Blob(cs);
+  }));
+  const text=await new Blob(bufs).text();
+  document.open(); document.write(text); document.close();
+})().catch(e=>{document.querySelector('#ld div').textContent='불러오기 실패: '+e.message+' (새로고침 해주세요)';});
+</script></body></html>
